@@ -45,3 +45,7 @@ graphify-out/
 # AI tool configs
 .ai-os-link.json
 .claude/
+
+# Generated local files
+netlify-dist/
+supabase/.temp/
