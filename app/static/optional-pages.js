@@ -309,23 +309,56 @@ export function createOptionalPages({
     loadPlanningPage();
   }
 
+  function renderPlanningError(containerId, label, error) {
+    const container = $(containerId);
+    if (!container) return;
+    while (container.firstChild) container.removeChild(container.firstChild);
+    const message = document.createElement("div");
+    message.className = "planning-empty";
+    message.textContent = "Could not load " + label + ": " + (error?.message || "Request failed");
+    container.appendChild(message);
+  }
+
   async function loadPlanningPage() {
     await ensureFeatureStylesheet();
     createPlanningPage();
     if (!$("report-month").value) $("report-month").value = new Date().toISOString().slice(0, 7);
-    try {
-      const [goals, netWorth, history] = await Promise.all([
-        apiFetch("/goals"),
-        apiFetch("/api/net-worth"),
-        apiFetch("/api/net-worth/history?months=12")
-      ]);
-      goalsData = goals;
-      netWorthData = netWorth;
-      netWorthHistory = history.history || [];
+
+    // Load each panel independently so one failed endpoint cannot blank the
+    // entire Planning & Wealth page.
+    const [goalsResult, netWorthResult, historyResult] = await Promise.allSettled([
+      apiFetch("/goals"),
+      apiFetch("/api/net-worth"),
+      apiFetch("/api/net-worth/history?months=12")
+    ]);
+
+    const failures = [];
+    if (goalsResult.status === "fulfilled") {
+      goalsData = Array.isArray(goalsResult.value) ? goalsResult.value : [];
       renderGoals();
+    } else {
+      failures.push("goals");
+      renderPlanningError("goals-list", "financial goals", goalsResult.reason);
+    }
+
+    if (netWorthResult.status === "fulfilled") {
+      netWorthData = netWorthResult.value || {};
+      if (historyResult.status === "fulfilled") {
+        netWorthHistory = historyResult.value?.history || [];
+      } else {
+        netWorthHistory = [];
+        failures.push("net-worth history");
+      }
       await renderNetWorth();
-      await loadMonthlyReport();
-    } catch (error) { showToast("Could not load planning data: " + error.message, "error"); }
+    } else {
+      failures.push("net worth");
+      renderPlanningError("net-worth-card", "net worth", netWorthResult.reason);
+    }
+
+    await loadMonthlyReport();
+    if (failures.length) {
+      showToast("Some planning data could not load: " + failures.join(", "), "error");
+    }
   }
 
   async function renderNetWorth() {
