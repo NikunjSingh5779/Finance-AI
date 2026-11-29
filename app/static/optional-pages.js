@@ -463,7 +463,7 @@ export function createOptionalPages({
 
   async function loadMonthlyReport(){
     const month=$("report-month")?.value; if(!month)return;
-    try{monthlyReportData=await apiFetch("/api/reports/monthly?month="+encodeURIComponent(month)); renderMonthlyReport();}catch(error){showToast("Could not load monthly report: "+error.message,"error");}
+    try{monthlyReportData=await apiFetch("/api/reports/monthly?month="+encodeURIComponent(month)); renderMonthlyReport();}catch(error){renderPlanningError("monthly-report","monthly report",error);showToast("Could not load monthly report: "+error.message,"error");}
   }
 
   function renderMonthlyReport(){
