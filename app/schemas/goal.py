@@ -1,5 +1,5 @@
 import math
-from datetime import date
+from datetime import date, datetime
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
@@ -75,3 +75,12 @@ class GoalOut(BaseModel):
     months_remaining: int | None
     status: str
     created: str
+
+    @field_validator("created", mode="before")
+    @classmethod
+    def normalize_created(cls, value: str | datetime) -> str:
+        # PostgreSQL returns TIMESTAMPTZ as datetime; SQLite returns strings.
+        # Keep the API response consistent across both database backends.
+        if isinstance(value, datetime):
+            return value.isoformat()
+        return value

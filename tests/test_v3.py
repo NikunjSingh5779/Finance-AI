@@ -306,3 +306,37 @@ def test_auth_unauthorized_response_includes_cors_headers(v3_client, monkeypatch
 
     assert response.status_code == 401
     assert response.headers["access-control-allow-origin"] == origin
+
+
+def test_financial_goals_can_be_created_listed_updated_and_deleted(v3_client):
+    created = v3_client.post(
+        "/goals",
+        json={
+            "name": "Emergency fund",
+            "target_amount": 10000,
+            "current_amount": 1000,
+            "target_date": None,
+            "category": "Savings",
+        },
+    )
+    assert created.status_code == 201
+    goal = created.json()
+    assert goal["name"] == "Emergency fund"
+    assert goal["progress_percent"] == 10.0
+
+    listed = v3_client.get("/goals")
+    assert listed.status_code == 200
+    assert [item["id"] for item in listed.json()] == [goal["id"]]
+
+    updated = v3_client.put(
+        f"/goals/{goal['id']}",
+        json={"current_amount": 2500},
+    )
+    assert updated.status_code == 200
+    assert updated.json()["current_amount"] == 2500
+    assert updated.json()["progress_percent"] == 25.0
+
+    deleted = v3_client.delete(f"/goals/{goal['id']}")
+    assert deleted.status_code == 200
+    assert deleted.json()["deleted"] == goal["id"]
+    assert v3_client.get("/goals").json() == []
