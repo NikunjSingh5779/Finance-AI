@@ -308,7 +308,6 @@ def test_auth_unauthorized_response_includes_cors_headers(v3_client, monkeypatch
     assert response.headers["access-control-allow-origin"] == origin
 
 
-
 def test_financial_goals_can_be_created_listed_updated_and_deleted(v3_client):
     created = v3_client.post(
         "/goals",
