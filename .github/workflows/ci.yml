@@ -31,6 +31,7 @@ jobs:
       - name: Check static frontend syntax and PWA build
         run: |
           node --check app/static/app.js
+          node --check app/static/optional-pages.js
           node --check app/static/ai-page.js
           node --check app/static/auth-session.js
           node scripts/test-ai-markdown.mjs
