@@ -1,6 +1,6 @@
 [project]
 name = "finance-ai"
-version = "2.0.0"
+version = "3.0.0"
 description = "AI-powered personal finance manager — track expenses, budgets, and get smart financial advice."
 readme = "README.md"
 requires-python = ">=3.12"
@@ -23,10 +23,13 @@ dependencies = [
     "requests>=2.32",
     "python-dotenv>=1.0",
     "httpx>=0.27",
+    "psycopg[binary]>=3.2,<4",
+    "PyJWT[crypto]>=2.10,<3",
+    "email-validator>=2.2,<3",
 ]
 
 [project.optional-dependencies]
-market = ["yfinance>=0.1.70"]
+market = ["yfinance>=1.8,<2"]
 search = ["ddgs>=9.16.1,<10"]
 ml = ["torch>=2.0", "huggingface_hub", "safetensors", "einops"]
 all = ["finance-ai[market,search,ml]"]

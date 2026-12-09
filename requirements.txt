@@ -4,7 +4,7 @@ pydantic==2.9.2
 requests==2.32.3
 python-dotenv==1.0.1
 # Market data — stock prices, fundamentals (optional)
-yfinance>=0.1.70
+yfinance>=1.8,<2
 
 # Web search — financial news context (optional)
 ddgs>=9.16.1,<10

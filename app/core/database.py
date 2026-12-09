@@ -466,24 +466,6 @@ def init_db() -> None:
                 created         TEXT DEFAULT (datetime('now'))
             );
 
-            CREATE INDEX IF NOT EXISTS idx_transactions_date
-                ON transactions(date);
-            CREATE INDEX IF NOT EXISTS idx_transactions_category
-                ON transactions(category);
-            CREATE INDEX IF NOT EXISTS idx_transactions_account
-                ON transactions(account_id);
-            CREATE INDEX IF NOT EXISTS idx_transactions_user_id
-                ON transactions(user_id);
-            CREATE INDEX IF NOT EXISTS idx_accounts_user_id
-                ON accounts(user_id);
-            CREATE INDEX IF NOT EXISTS idx_budgets_user_id
-                ON budgets(user_id);
-            CREATE INDEX IF NOT EXISTS idx_goals_user_id
-                ON goals(user_id);
-            CREATE INDEX IF NOT EXISTS idx_recurring_items_user_due
-                ON recurring_items(user_id, is_active, next_due_date);
-            CREATE INDEX IF NOT EXISTS idx_transactions_created
-                ON transactions(created DESC, id DESC);
             CREATE TABLE IF NOT EXISTS ai_conversations (
                 id INTEGER PRIMARY KEY AUTOINCREMENT,
                 user_id TEXT NOT NULL DEFAULT '00000000-0000-0000-0000-000000000001',
