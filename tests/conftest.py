@@ -3,7 +3,6 @@ import shutil
 import tempfile
 from pathlib import Path
 
-import pytest
 
 _TMP_DB_DIR = Path(tempfile.mkdtemp(prefix="financeai-tests-"))
 _TMP_DB = _TMP_DB_DIR / "finance.db"

@@ -46,6 +46,13 @@ graphify-out/
 .ai-os-link.json
 .claude/
 
+# Local development artifacts
+Launch-vid/
+.reticle-setup-crash.log
+app.log
+.kilo/
+mobile/
+
 # Generated local files
 netlify-dist/
 supabase/.temp/

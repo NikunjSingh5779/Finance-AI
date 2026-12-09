@@ -23,6 +23,7 @@ build/
 # Testing and IDE
 .pytest_cache
 .vscode
+.idea/
 *.md
 .DS_Store
 
@@ -32,6 +33,9 @@ build/
 *.sqlite3
 
 # Cache and temporary folders
+Launch-vid/
+.kilo/
+mobile/
 graphify-out/
 .claude/
 Finance-AI/
