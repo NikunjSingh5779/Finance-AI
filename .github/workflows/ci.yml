@@ -28,6 +28,32 @@ jobs:
       - name: Run tests
         run: pytest -q
 
+      - name: Build and verify non-root Docker runtime
+        shell: bash
+        run: |
+          docker build --tag financeai-ci .
+          docker volume create financeai-ci-data >/dev/null
+          docker run --detach --name financeai-ci --publish 8000:8000 \
+            --env AUTH_REQUIRED=false \
+            --env DB_PATH=/data/finance.db \
+            --volume financeai-ci-data:/data \
+            financeai-ci
+          cleanup() {
+            docker logs financeai-ci || true
+            docker rm --force financeai-ci >/dev/null 2>&1 || true
+            docker volume rm financeai-ci-data >/dev/null 2>&1 || true
+          }
+          trap cleanup EXIT
+          for attempt in {1..30}; do
+            if curl --fail --silent http://127.0.0.1:8000/health; then
+              break
+            fi
+            sleep 2
+          done
+          curl --fail --silent http://127.0.0.1:8000/health >/dev/null
+          test "$(docker exec financeai-ci id -u)" -ne 0
+          docker exec financeai-ci test -w /data
+
       - name: Check static frontend syntax and PWA build
         run: |
           node --check app/static/app.js
