@@ -1,3 +1,7 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
 [project]
 name = "finance-ai"
 version = "3.0.0"
@@ -38,6 +42,10 @@ all = ["finance-ai[market,search,ml]"]
 Homepage = "https://github.com/NikunjSingh5779/Finance-AI"
 Repository = "https://github.com/NikunjSingh5779/Finance-AI"
 Issues = "https://github.com/NikunjSingh5779/Finance-AI/issues"
+
+
+[tool.setuptools.packages.find]
+include = ["app", "app.*"]
 
 
 [tool.pytest.ini_options]
