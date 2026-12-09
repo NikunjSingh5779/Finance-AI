@@ -418,3 +418,25 @@ def test_cors_allows_credentials_for_trusted_origins(client):
 
     assert response.headers.get("access-control-allow-credentials") == "true"
     assert response.headers.get("access-control-allow-origin") == ORIGIN["Origin"]
+
+
+def test_public_auth_paths_with_trailing_slashes_bypass_auth_middleware(
+    client, monkeypatch
+):
+    from fastapi import HTTPException
+    import app.main as main_module
+
+    monkeypatch.setattr(main_module, "auth_required", lambda: True)
+
+    def reject_unauthenticated_request(request):
+        raise HTTPException(status_code=401, detail="missing access token")
+
+    monkeypatch.setattr(
+        main_module, "user_id_from_request", reject_unauthenticated_request
+    )
+
+    for method, path in (("POST", "/auth/login/"), ("GET", "/health/")):
+        response = client.request(method, path, follow_redirects=False)
+
+        assert response.status_code == 307
+        assert response.headers["location"] == path.rstrip("/")

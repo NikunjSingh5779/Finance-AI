@@ -120,7 +120,7 @@ async def authentication_middleware(request: Request, call_next):
     if request.method == "OPTIONS":
         return await call_next(request)
 
-    path = request.url.path
+    path = request.url.path.rstrip("/") or "/"
     is_public = (
         path in AUTH_PUBLIC_PATHS
         or path.startswith("/static/")
