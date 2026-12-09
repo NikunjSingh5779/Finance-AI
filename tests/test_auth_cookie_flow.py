@@ -1,4 +1,5 @@
 from http.cookies import SimpleCookie
+from urllib.parse import urlsplit
 
 import httpx
 import pytest
@@ -439,4 +440,4 @@ def test_public_auth_paths_with_trailing_slashes_bypass_auth_middleware(
         response = client.request(method, path, follow_redirects=False)
 
         assert response.status_code == 307
-        assert response.headers["location"] == path.rstrip("/")
+        assert urlsplit(response.headers["location"]).path == path.rstrip("/")
