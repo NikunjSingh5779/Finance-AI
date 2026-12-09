@@ -16,16 +16,22 @@ COPY --from=builder /opt/venv /opt/venv
 COPY . /app
 
 RUN apt-get update && apt-get install -y --no-install-recommends curl && \
-    rm -rf /var/lib/apt/lists/*
+    rm -rf /var/lib/apt/lists/* && \
+    useradd --create-home --uid 10001 appuser && \
+    mkdir -p /data && \
+    chown -R appuser:appuser /app /data
+
+USER appuser
 
 EXPOSE 8000
 
 HEALTHCHECK --interval=30s --timeout=5s --start-period=10s --retries=3 \
     CMD curl -f http://localhost:8000/health || exit 1
 
-# Render (and the Cloudflare Pages proxy in front of it) terminate the client
-# connection, so trust X-Forwarded-For from the platform proxy. Without
-# --forwarded-allow-ips uvicorn ignores it and every user shares one
-# per-IP rate-limit bucket on /auth/*. The container is only reachable
-# through the platform proxy, so trusting any peer is acceptable here.
+# SECURITY: The public Render service is the origin. Its immediate peer is
+# Render's ingress, not the Cloudflare edge, and no verified inbound Render
+# proxy CIDR list is available for Uvicorn's trust setting. Do not substitute
+# Cloudflare IP ranges here. Keeping '*' makes Uvicorn honor Render's
+# X-Forwarded-For header, but any direct caller can spoof that header and evade
+# per-IP app limits. See docs/production-hardening.md for mitigations.
 CMD ["sh", "-c", "python -m uvicorn app.main:app --host 0.0.0.0 --port ${PORT:-8000} --proxy-headers --forwarded-allow-ips='*'"]

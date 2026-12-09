@@ -120,7 +120,7 @@ async def authentication_middleware(request: Request, call_next):
     if request.method == "OPTIONS":
         return await call_next(request)
 
-    path = request.url.path
+    path = request.url.path.rstrip("/") or "/"
     is_public = (
         path in AUTH_PUBLIC_PATHS
         or path.startswith("/static/")
@@ -243,8 +243,8 @@ app.include_router(report_router)
 app.include_router(recurring_router)
 
 SUPPORTED_AI_KEYS = (
-    "OMNIROUTE_API_KEY",
-    "OPENCODE_ZEN_API_KEY",
+    "NVIDIA_NIM_API_KEY",
+    "GROQ_API_KEY",
     "OPENROUTER_API_KEY",
 )
 if not any(os.getenv(key) for key in SUPPORTED_AI_KEYS):
